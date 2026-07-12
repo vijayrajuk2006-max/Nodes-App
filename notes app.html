@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes App</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#f9fafc;color:#333}
+  header{background:#0b74de;color:#fff;padding:1.5rem;text-align:center}
+  h1{margin:0}
+  main{max-width:700px;margin:2rem auto;padding:1rem}
+  .notes-app{background:#fff;padding:1.5rem;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+  .notes-app input{width:70%;padding:.6rem;border:1px solid #ccc;border-radius:6px}
+  .notes-app button{padding:.6rem 1rem;margin-left:.5rem;background:#0b74de;color:#fff;border:0;border-radius:6px;cursor:pointer}
+  ul{list-style:none;padding:0;margin-top:1rem}
+  li{padding:.6rem;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .edit,.delete{margin-left:.5rem;padding:.4rem .7rem;border:0;border-radius:6px;cursor:pointer}
+  .edit{background:#0ea5a4;color:#fff}
+  .delete{background:#ef4444;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>My Notes</h1>
+  <p>Take notes and save them</p>
+</header>
+
+<main>
+  <div class="notes-app">
+    <input id="noteInput" type="text" placeholder="Enter a new note">
+    <button onclick="addNote()">Add</button>
+    <ul id="noteList"></ul>
+  </div>
+</main>
+
+<script>
+  const noteInput = document.getElementById('noteInput');
+  const noteList = document.getElementById('noteList');
+  let notes = JSON.parse(localStorage.getItem('notes')||'[]');
+
+  function renderNotes(){
+    noteList.innerHTML='';
+    notes.forEach((note,i)=>{
+      const li=document.createElement('li');
+      const span=document.createElement('span');
+      span.textContent=note;
+      const editBtn=document.createElement('button');
+      editBtn.textContent='Edit';
+      editBtn.className='edit';
+      editBtn.onclick=()=>editNote(i);
+      const delBtn=document.createElement('button');
+      delBtn.textContent='Delete';
+      delBtn.className='delete';
+      delBtn.onclick=()=>deleteNote(i);
+      li.appendChild(span);
+      li.appendChild(editBtn);
+      li.appendChild(delBtn);
+      noteList.appendChild(li);
+    });
+  }
+
+  function addNote(){
+    const text=noteInput.value.trim();
+    if(text==='') return;
+    notes.push(text);
+    noteInput.value='';
+    saveNotes();
+  }
+
+  function editNote(i){
+    const newText=prompt('Edit note:',notes[i]);
+    if(newText!==null && newText.trim()!==''){
+      notes[i]=newText.trim();
+      saveNotes();
+    }
+  }
+
+  function deleteNote(i){
+    notes.splice(i,1);
+    saveNotes();
+  }
+
+  function saveNotes(){
+    localStorage.setItem('notes',JSON.stringify(notes));
+    renderNotes();
+  }
+
+  renderNotes();
+</script>
+</body>
+</html>
